@@ -15,3 +15,9 @@ geçmiş sensör kaydını oynatan bir demo bulunuyor.
 İlk demoda motor akımı kuralı, incelenen bir hava kaçağının raporlanan
 başlangıcından 6 dakika 20 saniye önce uyarı üretti. Bu sonuç geçmiş
 kayıt üzerinde yapılan bir keşif denemesine aittir.
+
+## Motor akımı alarmı
+
+Notebook, yüksek akım dönemlerini ve toparlanma sonrası bildirimleri
+`alarm_rules.py` modülünden hesaplar. Modül, kronolojik ve benzersiz zaman
+damgalarıyla indekslenmiş, eksik değerleri temizlenmiş bir akım serisi bekler.
