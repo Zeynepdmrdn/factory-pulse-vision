@@ -27,21 +27,26 @@ def current_alarms(current, duration_limit, max_gap, threshold=5.0):
     return alerts
 
 
-def filter_repeated_alarms(current, alerts, recovery_duration, max_gap, threshold=5.0):
-    """Suppress new alerts until a sustained low-current recovery is observed."""
+def recovery_times(current, recovery_duration, max_gap, threshold=5.0):
+    """Return the first qualifying low-current sample in each recovery run."""
     gaps = current.index.to_series().diff()
     low_current = current.lt(threshold)
     new_run = low_current.ne(low_current.shift()) | gaps.gt(max_gap)
 
-    recovery_times = []
+    times = []
 
     for _, readings in current[low_current].groupby(new_run.cumsum()[low_current]):
         recovery_at = readings.index[0] + recovery_duration
         position = readings.index.searchsorted(recovery_at)
         if position < len(readings):
-            recovery_times.append(readings.index[position])
+            times.append(readings.index[position])
 
-    recoveries = pd.DatetimeIndex(recovery_times, tz=current.index.tz)
+    return pd.DatetimeIndex(times, tz=current.index.tz)
+
+
+def filter_repeated_alarms(current, alerts, recovery_duration, max_gap, threshold=5.0):
+    """Suppress new alerts until a sustained low-current recovery is observed."""
+    recoveries = recovery_times(current, recovery_duration, max_gap, threshold)
     kept = []
 
     # Her doğrulanmış toparlanmadan sonra ilk alarmı bildir.
